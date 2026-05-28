@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CapCut Factory 2 - 캡컷 자동화</title>
+  <style>
+    body { background: #1a1a1a; margin: 0; padding: 32px 16px; }
+
+    .capcut-container,.capcut-container *,.capcut-container :after,.capcut-container :before,.capcut-login-overlay,.capcut-login-overlay *{box-sizing:border-box}
+    .capcut-container,.capcut-login-overlay{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif}
+    .capcut-container ::-webkit-scrollbar{width:6px;height:6px}
+    .capcut-container ::-webkit-scrollbar-track{background:#1a1a1a}
+    .capcut-container ::-webkit-scrollbar-thumb{background:#3d3d3d;border-radius:3px}
+    .capcut-container ::-webkit-scrollbar-thumb:hover{background:#4d4d4d}
+    .capcut-login-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:1000}
+    .capcut-login-modal{background:#242424;border:1px solid #3d3d3d;border-radius:12px;padding:40px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center;animation:capcutModalIn .3s ease}
+    @keyframes capcutModalIn{0%{opacity:0;transform:scale(.95) translateY(-20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .capcut-login-logo{font-size:24px;font-weight:700;color:#00d4aa;letter-spacing:2px;margin-bottom:8px}
+    .capcut-login-badge{display:inline-block;padding:4px 12px;background:#1a3d35;color:#00d4aa;border-radius:12px;font-size:11px;font-weight:600;margin-bottom:24px}
+    .capcut-login-title{font-size:14px;color:#b0b0b0;margin-bottom:24px}
+    .capcut-password-wrapper{position:relative;width:100%}
+    .capcut-login-input{width:100%;padding:14px 44px 14px 16px;border:2px solid #3d3d3d;border-radius:10px;font-size:14px;outline:none;transition:border-color .2s;text-align:center;letter-spacing:2px;background:#1a1a1a;color:#fff}
+    .capcut-login-input::placeholder{color:#707070}
+    .capcut-login-input:focus{border-color:#00d4aa}
+    .capcut-login-input.error{border-color:#ff6b9d;animation:capcutShake .4s ease}
+    @keyframes capcutShake{0%,to{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+    .capcut-password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:#707070;transition:color .2s}
+    .capcut-password-toggle:hover{color:#00d4aa}
+    .capcut-password-toggle svg{width:20px;height:20px}
+    .capcut-login-btn{width:100%;padding:14px 24px;background:#00d4aa;color:#000;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:16px;transition:background .2s}
+    .capcut-login-btn:hover{background:#00b894}
+    .capcut-login-btn:disabled{background:#3d3d3d;color:#707070;cursor:not-allowed}
+    .capcut-login-error{color:#ff6b9d;font-size:12px;margin-top:12px;min-height:18px}
+    .capcut-login-copyright{margin-top:24px;font-size:11px;color:#707070}
+    .capcut-login-copyright a{color:#00d4aa;text-decoration:none}
+    .capcut-login-copyright a:hover{text-decoration:underline}
+    .capcut-container{max-width:800px;margin:0 auto;padding:32px;min-height:100vh;background:#1a1a1a;color:#fff}
+    .capcut-header{text-align:center;margin-bottom:32px}
+    .capcut-logo{font-size:28px;font-weight:700;letter-spacing:2px}
+    .capcut-badge,.capcut-logo{color:#00d4aa;margin-bottom:8px}
+    .capcut-badge{display:inline-block;padding:4px 12px;background:#1a3d35;border-radius:12px;font-size:11px;font-weight:600}
+    .capcut-subtitle{font-size:13px;color:#b0b0b0;margin-bottom:8px}
+    .capcut-copyright{font-size:11px;color:#707070}
+    .capcut-copyright a{color:#00d4aa;text-decoration:none}
+    .capcut-copyright a:hover{text-decoration:underline}
+    .capcut-card{background:#242424;border:1px solid #3d3d3d;border-radius:12px;padding:24px;margin-bottom:16px}
+    .capcut-section-title{font-size:11px;font-weight:600;color:#00d4aa;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
+    .capcut-section-title-muted{color:#707070;font-weight:400;text-transform:none;letter-spacing:normal}
+    .capcut-sub-section-title{margin-top:14px;margin-bottom:6px;font-size:12px;font-weight:600;color:#b0b0b0}
+    .capcut-animation-grid--motion{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .capcut-animation-grid--motion .capcut-animation-btn{flex:1;min-width:86px;padding:8px 4px}
+    .capcut-animation-grid--strength{display:flex;flex-wrap:wrap;gap:6px}
+    .capcut-animation-btn,.capcut-animation-grid--strength .capcut-animation-btn{flex:1;min-width:86px;padding:8px 4px}
+    .capcut-animation-btn{border:1px solid #3d3d3d;border-radius:8px;background:#1a1a1a;color:#fff;font-size:12px;line-height:1.3;cursor:pointer;transition:all .2s;text-align:center}
+    .capcut-animation-btn .btn-en{display:inline-block;margin-top:2px;font-size:10px;opacity:.6;font-weight:400;letter-spacing:.5px;text-transform:uppercase}
+    .capcut-animation-btn:hover{border-color:#00d4aa;background:#2a2a2a}
+    .capcut-animation-btn.active{background:#00d4aa;border-color:#00d4aa;color:#000}
+    .capcut-animation-btn.random{background:#2d1f2f;border-color:#ff6b9d}
+    .capcut-animation-btn.random.active{background:#ff6b9d;border-color:#ff6b9d;color:#fff}
+    .capcut-upload-box{border:2px dashed #3d3d3d;border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;background:#1a1a1a}
+    .capcut-upload-box.dragover,.capcut-upload-box.has-file,.capcut-upload-box:hover{border-color:#00d4aa;background:#1a3d35}
+    .capcut-upload-icon{width:64px;height:64px;border-radius:50%;background:#2d1f2f;color:#ff6b9d;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;padding:0;font-size:28px;font-weight:400;line-height:1;transform:translateY(-6px);transition:transform .2s,background .2s,color .2s}
+    .capcut-upload-box.dragover .capcut-upload-icon,.capcut-upload-box:hover .capcut-upload-icon{background:#ff6b9d;color:white;transform:translateY(-6px) scale(1.1)}
+    .capcut-upload-text{font-size:15px;font-weight:500;color:#fff;margin-bottom:8px}
+    .capcut-upload-hint{font-size:12px;color:#707070;line-height:1.6}
+    .capcut-upload-hint strong{color:#00d4aa}
+    .capcut-upload-hint-required{margin-top:2px}
+    .capcut-upload-hint a{color:#00d4aa;text-decoration:underline}
+    .capcut-upload-hint a:hover{color:#ff6b9d}
+    .capcut-script-upload-box{cursor:pointer;margin-top:0}
+    .capcut-script-textarea-wrap{margin:16px 0 0;width:100%}
+    .capcut-script-upload-box .capcut-script-textarea{width:100%;box-sizing:border-box;min-height:0;background:#1a1a1a;border:1px solid #3d3d3d;color:#fff;border-radius:8px;padding:12px;font-size:11px;line-height:1.35;text-indent:0;text-align:left;resize:vertical;outline:none;cursor:text}
+    .capcut-script-upload-box .capcut-script-textarea:focus{border-color:#00d4aa}
+    .capcut-file-list{margin-top:12px}
+    .capcut-file-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#1a1a1a;border:1px solid #3d3d3d;border-radius:8px;margin-bottom:6px;font-size:13px}
+    .capcut-file-name{color:#fff;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .capcut-file-remove{color:#ff6b9d;cursor:pointer;padding:4px 8px;border-radius:8px;font-size:12px;transition:background .2s}
+    .capcut-file-remove:hover{background:#2d1f2f}
+    .capcut-btn-primary{width:100%;padding:14px 24px;background:#00d4aa;color:#000;border:1px solid #00d4aa;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+    .capcut-btn-primary:hover{background:#00b894;box-shadow:0 4px 15px rgba(0,212,170,.3)}
+    .capcut-btn-primary:disabled{background:#3d3d3d;border-color:#3d3d3d;color:#707070;cursor:not-allowed;box-shadow:none}
+    .capcut-btn-outline{width:100%;padding:14px 24px;background:transparent;color:#b0b0b0;border:1px solid #3d3d3d;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:12px;transition:all .2s}
+    .capcut-btn-outline:hover{background:#242424;border-color:#00d4aa;color:#00d4aa}
+    .capcut-progress-section{margin-top:24px}
+    .capcut-progress-bar{width:100%;height:6px;background:#3d3d3d;border-radius:3px;overflow:hidden;margin-bottom:12px}
+    .capcut-progress-fill{height:100%;background:#00d4aa;border-radius:3px;transition:width .3s;width:0}
+    .capcut-progress-text{font-size:13px;color:#b0b0b0;text-align:center;display:flex;align-items:center;justify-content:center}
+    .capcut-log-box{margin-top:16px;max-height:200px;overflow-y:auto;background:#1a1a1a;border:1px solid #3d3d3d;border-radius:8px;padding:12px}
+    .capcut-log-item{font-size:12px;color:#b0b0b0;padding:4px 0;border-bottom:1px solid #3d3d3d}
+    .capcut-log-item:last-child{border-bottom:none}
+    .capcut-log-item.success{color:#00d4aa}
+    .capcut-log-item.error{color:#ff6b9d}
+    .capcut-log-item.warning{color:#f0ad4e}
+    .capcut-complete-message{margin-top:16px;padding:16px;background:#1a3d35;border:1px solid #00d4aa;border-radius:8px;text-align:center}
+    .capcut-complete-title{font-size:16px;font-weight:600;color:#00d4aa;margin-bottom:8px}
+    .capcut-complete-hint{font-size:13px;color:#b0b0b0;line-height:1.6}
+    .capcut-complete-hint strong{color:#00d4aa}
+    .capcut-log-box::-webkit-scrollbar{width:6px}
+    .capcut-log-box::-webkit-scrollbar-track{background:#1a1a1a}
+    .capcut-log-box::-webkit-scrollbar-thumb{background:#3d3d3d;border-radius:3px}
+    .capcut-log-box::-webkit-scrollbar-thumb:hover{background:#707070}
+    .capcut-header{position:relative}
+    .capcut-lang-toggle{position:absolute;top:0;right:0;display:flex;gap:6px}
+    .capcut-lang-btn{width:36px;height:36px;border-radius:50%;border:2px solid #3d3d3d;background:#242424;color:#707070;font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+    .capcut-lang-btn:hover{border-color:#00d4aa;color:#00d4aa}
+    .capcut-lang-btn.active{background:#00d4aa;border-color:#00d4aa;color:#000}
+    .capcut-download-actions{display:block;width:100%;margin-top:12px}
+    .capcut-download-btn{display:block;width:100%;margin-top:0;padding:14px 24px;background:transparent;color:#ff6b9d;border:2px solid #ff6b9d;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s ease}
+    .capcut-download-btn+.capcut-download-btn{margin-top:8px}
+    .capcut-download-btn:hover:not(:disabled){background:#2d1f2f;color:#ff8fb3;border-color:#ff8fb3;box-shadow:0 4px 15px rgba(255,107,157,.3);transform:translateY(-1px)}
+    .capcut-download-btn:active:not(:disabled){transform:translateY(0)}
+    .capcut-download-btn:disabled{opacity:.6;cursor:not-allowed}
+    .capcut-download-btn--srt{color:#00d4aa;border-color:#00d4aa}
+    .capcut-download-btn--srt:hover:not(:disabled){background:#1a3d35;color:#00d4aa;border-color:#00d4aa;box-shadow:0 4px 15px rgba(0,212,170,.3);transform:translateY(-1px)}
+    .capcut-srt-badge{position:absolute;bottom:12px;right:12px;display:inline-flex;align-items:center;gap:5px;padding:7px 14px 7px 10px;background:#00d4aa;color:#000;border:none;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,212,170,.35);transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+    .capcut-srt-badge:hover{transform:translateY(-1px);background:#00e5b8;box-shadow:0 4px 12px rgba(0,212,170,.5)}
+    .capcut-srt-badge:active{transform:translateY(0)}
+    .capcut-download-path-note{margin:10px 0 0;font-size:11px;line-height:1.55;color:#707070;text-align:center}
+    .capcut-spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(0,212,170,.3);border-top-color:#00d4aa;border-radius:50%;animation:capcutSpin .8s linear infinite;margin-right:8px;vertical-align:middle}
+    @keyframes capcutSpin{to{transform:rotate(1turn)}}
+  </style>
+</head>
+<body>
+
+<!-- Main App -->
+<div class="capcut-container" id="mainApp">
+  <div class="capcut-header">
+    <div class="capcut-lang-toggle">
+      <button class="capcut-lang-btn active" id="btnKo">KO</button>
+      <button class="capcut-lang-btn" id="btnEn">EN</button>
+    </div>
+    <div class="capcut-logo">CAPCUT FACTORY 2</div>
+    <div class="capcut-badge" id="headerBadge">Auto Image Matching</div>
+    <div class="capcut-subtitle" id="headerSubtitle">자동 이미지 매칭 / 자막 교정 시스템</div>
+    <div class="capcut-copyright">© DAPARA FACTORY · <a href="https://daparafactory.ai" target="_blank">daparafactory.ai</a></div>
+  </div>
+
+  <!-- Card 1: Project / SRT -->
+  <div class="capcut-card">
+    <div class="capcut-section-title">
+      <span id="card1Title">CAPCUT 프로젝트 폴더</span>
+      <span class="capcut-section-title-muted" id="card1Suffix"> 또는 SRT 파일</span>
+    </div>
+    <div class="capcut-upload-box" id="projBox" style="position:relative">
+      <div class="capcut-upload-icon">+</div>
+      <div class="capcut-upload-text" id="projUploadText">+ 버튼을 클릭하거나 폴더/SRT 파일을 드래그하세요</div>
+      <div class="capcut-upload-hint">
+        <div><strong id="projModeLabel">프로젝트 모드:</strong> <span id="projModeHint">캡컷프로젝트에 반드시 하나의 이미지가 포함되어 있어야 합니다</span></div>
+        <div style="margin-top:4px"><span id="srtModeLabel">SRT 모드:</span> <span id="srtModeHint">우하단 ⊕ SRT 뱃지로 SRT 파일만 업로드해 자막 교정·다운로드만 수행할 수 있습니다</span></div>
+      </div>
+      <input type="file" id="projInput" webkitdirectory multiple style="display:none">
+      <input type="file" id="srtInput" accept=".srt" style="display:none">
+      <button class="capcut-srt-badge" id="srtBadge" type="button">⊕ SRT</button>
+    </div>
+    <div class="capcut-file-list" id="projFileList"></div>
+  </div>
+
+  <!-- Card 2: Script -->
+  <div class="capcut-card">
+    <div class="capcut-section-title">
+      ORIGINAL SCRIPT <span class="capcut-section-title-muted" id="scriptOptional">(선택)</span>
+    </div>
+    <div class="capcut-upload-box capcut-script-upload-box" id="scriptBox">
+      <div class="capcut-upload-icon">+</div>
+      <div class="capcut-upload-text" id="scriptInstruction">대본 텍스트 붙여넣기 또는 .md / .txt 파일 드래그</div>
+      <input type="file" id="scriptInput" accept=".md,.txt" style="display:none">
+      <div class="capcut-script-textarea-wrap">
+        <textarea class="capcut-script-textarea" id="scriptTextarea" rows="6"></textarea>
+      </div>
+    </div>
+    <div class="capcut-file-list" id="scriptFileList"></div>
+  </div>
+
+  <!-- Card 3: Images -->
+  <div class="capcut-card" id="imgCard">
+    <div class="capcut-section-title">
+      <span id="card3Title">이미지/비디오 파일 또는 폴더</span>
+      <span class="capcut-upload-hint-required"> · <strong id="imgRequired">필수</strong></span>
+    </div>
+    <div class="capcut-upload-box" id="imgBox">
+      <div class="capcut-upload-icon">+</div>
+      <div class="capcut-upload-text" id="imgUploadText">클릭하거나 이미지/비디오 파일/폴더를 드래그하세요 (여러 개 가능)</div>
+      <div class="capcut-upload-hint">
+        <div><strong id="imgRequiredLabel">필수:</strong> <span id="imgRequireHint">파일명에 반드시 원본 대본 텍스트가 포함되어 있어야 매칭됩니다</span></div>
+        <div style="margin-top:4px" id="imgFactoryHint">구글확장프로그램 <a href="https://chromewebstore.google.com/search/dapara" target="_blank">Image Factory</a>를 통해 이미지나 동영상 파일을 생성하세요.</div>
+      </div>
+      <input type="file" id="imgInput" accept="image/*,video/*" multiple style="display:none">
+    </div>
+    <div class="capcut-file-list" id="imgFileList"></div>
+  </div>
+
+  <!-- Card 4: Animation -->
+  <div class="capcut-card" id="animCard">
+    <div class="capcut-section-title">MOTION</div>
+    <div class="capcut-animation-grid capcut-animation-grid--motion" id="motionGrid">
+      <button class="capcut-animation-btn random active" data-fx="random">🎲<br><span data-ko="랜덤" data-en="Random">랜덤</span><br><span class="btn-en">RANDOM</span></button>
+      <button class="capcut-animation-btn" data-fx="zoom-in">🔍<br><span data-ko="확대" data-en="Zoom In">확대</span><br><span class="btn-en">ZOOM IN</span></button>
+      <button class="capcut-animation-btn" data-fx="zoom-out">🔎<br><span data-ko="축소" data-en="Zoom Out">축소</span><br><span class="btn-en">ZOOM OUT</span></button>
+      <button class="capcut-animation-btn" data-fx="tilt-up">⬆️<br><span data-ko="틸업" data-en="Tilt Up">틸업</span><br><span class="btn-en">TILT UP</span></button>
+      <button class="capcut-animation-btn" data-fx="tilt-down">⬇️<br><span data-ko="틸다운" data-en="Tilt Down">틸다운</span><br><span class="btn-en">TILT DOWN</span></button>
+      <button class="capcut-animation-btn" data-fx="pan-right">➡️<br><span data-ko="우패닝" data-en="Pan Right">우패닝</span><br><span class="btn-en">PAN RIGHT</span></button>
+      <button class="capcut-animation-btn" data-fx="pan-left">⬅️<br><span data-ko="좌패닝" data-en="Pan Left">좌패닝</span><br><span class="btn-en">PAN LEFT</span></button>
+      <button class="capcut-animation-btn" data-fx="none">⏹️<br><span data-ko="고정" data-en="Fixed">고정</span><br><span class="btn-en">FIXED</span></button>
+    </div>
+    <div class="capcut-sub-section-title">STRENGTH</div>
+    <div class="capcut-animation-grid capcut-animation-grid--strength" id="strengthGrid">
+      <button class="capcut-animation-btn" data-str="weak"><span data-ko="약하게" data-en="Weak">약하게</span><br><span class="btn-en">WEAK</span></button>
+      <button class="capcut-animation-btn active" data-str="normal"><span data-ko="보통" data-en="Normal">보통</span><br><span class="btn-en">NORMAL</span></button>
+      <button class="capcut-animation-btn" data-str="strong"><span data-ko="강하게" data-en="Strong">강하게</span><br><span class="btn-en">STRONG</span></button>
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <button class="capcut-btn-primary" id="genBtn" disabled>GENERATE</button>
+  <button class="capcut-btn-outline" id="clearBtn">초기화 / Reset</button>
+
+  <!-- Progress -->
+  <div class="capcut-progress-section" id="progressSection" style="display:none">
+    <div class="capcut-progress-bar"><div class="capcut-progress-fill" id="progressFill"></div></div>
+    <div class="capcut-progress-text" id="progressText"></div>
+    <div class="capcut-log-box" id="logBox"></div>
+  </div>
+
+  <!-- Complete -->
+  <div class="capcut-complete-message" id="completeMsg" style="display:none">
+    <div class="capcut-complete-title" id="completeTitle">생성 완료!</div>
+    <div class="capcut-complete-hint" id="completeHint"></div>
+  </div>
+
+  <div class="capcut-download-actions" id="downloadActions" style="display:none">
+    <button class="capcut-download-btn" id="dlJsonBtn">JSON DOWNLOAD</button>
+    <button class="capcut-download-btn capcut-download-btn--srt" id="dlSrtBtn">SRT DOWNLOAD</button>
+    <div class="capcut-download-path-note" id="dlPathNote"></div>
+  </div>
+</div>
+
+<script>
+// ── Language ──────────────────────────────────────────────────────────────
+let lang = 'ko';
+const T = {
+  ko: {
+    subtitle: '자동 이미지 매칭 / 자막 교정 시스템',
+    card1Title: 'CAPCUT 프로젝트 폴더', card1Suffix: ' 또는 SRT 파일',
+    projUploadText: '+ 버튼을 클릭하거나 폴더/SRT 파일을 드래그하세요',
+    projModeLabel: '프로젝트 모드:', projModeHint: '캡컷프로젝트에 반드시 하나의 이미지가 포함되어 있어야 합니다',
+    srtModeLabel: 'SRT 모드:', srtModeHint: '우하단 ⊕ SRT 뱃지로 SRT 파일만 업로드해 자막 교정·다운로드만 수행할 수 있습니다',
+    scriptOptional: '(선택)', scriptInstruction: '대본 텍스트 붙여넣기 또는 .md / .txt 파일 드래그',
+    scriptPlaceholder: '여기에 붙여넣거나 위 + 를 눌러 파일 첨부\n\n생성하신 SRT자막에 오타가 많을때에는 원본대본을 붙여넣으시거나 대본파일을 드래그해서 첨부하세요.\n오타없는 새로운 SRT자막을 생성합니다.\n\nSRT자막에 오타가 없으면 첨부하지말고 비워두세요.\n\n대본텍스트나 파일은 각 한줄이 자막으로 매칭됩니다.',
+    card3Title: '이미지/비디오 파일 또는 폴더', imgRequired: '필수',
+    imgUploadText: '클릭하거나 이미지/비디오 파일/폴더를 드래그하세요 (여러 개 가능)',
+    imgRequiredLabel: '필수:', imgRequireHint: '파일명에 반드시 원본 대본 텍스트가 포함되어 있어야 매칭됩니다',
+    imgFactoryHint: '구글확장프로그램 <a href="https://chromewebstore.google.com/search/dapara" target="_blank">Image Factory</a>를 통해 이미지나 동영상 파일을 생성하세요.',
+    generate: 'GENERATE', preparing: '준비 중...',
+    analyzing: '프로젝트 분석 중...', noSubtitle: '자막이 없습니다. 자막이 포함된 프로젝트를 사용하세요.',
+    complete: '생성 완료!',
+    completeHint: 'draft_content.json을 캡컷 프로젝트 폴더에 복사하세요',
+    completeHintSrtOnly: 'SRT를 다운로드해 자막 파일로 사용하거나,\nJSON을 원본 프로젝트 폴더에 덮어씌우세요',
+    dlPathNote: '※ <strong>draft_content.json</strong>은 원본 프로젝트 폴더에 덮어씌우고, 이미지는 이미지 폴더에 저장하세요',
+    saveSuccess: '저장 완료!',
+  },
+  en: {
+    subtitle: 'AUTO IMAGE MATCHING / SUBTITLE CORRECTION SYSTEM',
+    card1Title: 'CAPCUT PROJECT FOLDER', card1Suffix: ' or SRT FILE',
+    projUploadText: 'Click + or drag a folder / SRT file here',
+    projModeLabel: 'Project mode:', projModeHint: 'The CAPCUT project must contain at least one image',
+    srtModeLabel: 'SRT mode:', srtModeHint: 'Use the ⊕ SRT badge (bottom-right) to upload an SRT file for subtitle rewrite / download only',
+    scriptOptional: '(Optional)', scriptInstruction: 'Paste script text or drag .md / .txt files',
+    scriptPlaceholder: 'Paste here or use the + above to attach a file\n\nIf your generated SRT has many typos, paste the original script or drag the script file.\nA new SRT without typos will be generated.\n\nIf the SRT has no typos, leave this empty — do not attach.\n\nEach line of script text or file lines matches one subtitle.',
+    card3Title: 'IMAGE/VIDEO FILE OR FOLDER', imgRequired: 'REQUIRED',
+    imgUploadText: 'Click or drag image/video files or folder (multiple allowed)',
+    imgRequiredLabel: 'REQUIRED:', imgRequireHint: 'Filenames must contain the original script text for matching',
+    imgFactoryHint: 'Generate via Chrome extensions <a href="https://chromewebstore.google.com/search/dapara" target="_blank">Image Factory</a> to create images/videos.',
+    generate: 'GENERATE', preparing: 'PREPARING...',
+    analyzing: 'ANALYZING PROJECT...', noSubtitle: 'No subtitles found. Please use a project that includes subtitles.',
+    complete: 'GENERATION COMPLETE!',
+    completeHint: 'COPY DRAFT_CONTENT.JSON TO YOUR CAPCUT PROJECT FOLDER',
+    completeHintSrtOnly: 'Download the SRT as a subtitle file, or\noverwrite draft_content.json in the original project folder',
+    dlPathNote: '※ Overwrite <strong>draft_content.json</strong> in the original project folder. Save images to the image folder.',
+    saveSuccess: 'SAVED!',
+  }
+};
+
+function applyLang(l) {
+  lang = l;
+  document.getElementById('btnKo').classList.toggle('active', l === 'ko');
+  document.getElementById('btnEn').classList.toggle('active', l === 'en');
+  const t = T[l];
+  document.getElementById('headerSubtitle').textContent = t.subtitle;
+  document.getElementById('card1Title').textContent = t.card1Title;
+  document.getElementById('card1Suffix').textContent = t.card1Suffix;
+  document.getElementById('projUploadText').textContent = t.projUploadText;
+  document.getElementById('projModeLabel').textContent = t.projModeLabel;
+  document.getElementById('projModeHint').textContent = t.projModeHint;
+  document.getElementById('srtModeLabel').textContent = t.srtModeLabel;
+  document.getElementById('srtModeHint').textContent = t.srtModeHint;
+  document.getElementById('scriptOptional').textContent = t.scriptOptional;
+  document.getElementById('scriptInstruction').textContent = t.scriptInstruction;
+  document.getElementById('scriptTextarea').placeholder = t.scriptPlaceholder;
+  document.getElementById('card3Title').textContent = t.card3Title;
+  document.getElementById('imgRequired').textContent = t.imgRequired;
+  document.getElementById('imgUploadText').textContent = t.imgUploadText;
+  document.getElementById('imgRequiredLabel').textContent = t.imgRequiredLabel;
+  document.getElementById('imgRequireHint').textContent = t.imgRequireHint;
+  document.getElementById('imgFactoryHint').innerHTML = t.imgFactoryHint;
+  document.getElementById('genBtn').textContent = state.generating ? t.preparing : t.generate;
+  document.getElementById('loginTitle').textContent = l === 'ko' ? '암호를 입력하세요' : 'Enter password';
+}
+
+document.getElementById('btnKo').addEventListener('click', () => applyLang('ko'));
+document.getElementById('btnEn').addEventListener('click', () => applyLang('en'));
+
+// ── State ─────────────────────────────────────────────────────────────────
+const state = {
+  projectData: null,   // { draftContent, folderName, srtOnlyMode, srtFileName }
+  imageFiles: [],
+  animType: 'random',
+  strength: 'normal',
+  outputJson: null,
+  outputSrt: null,
+  generating: false,
+};
+
+// ── UUID ─────────────────────────────────────────────────────────────────
+function uuid() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16).toUpperCase();
+  });
+}
+
+// ── Text helpers ──────────────────────────────────────────────────────────
+function normalize(str) {
+  return str.normalize('NFC').replace(/[^가-힣぀-ゟ゠-ヿ一-龯a-zA-Z0-9]/g, '').toLowerCase();
+}
+
+function extractSceneNum(filename) {
+  let m = filename.match(/[Ss](?:cene\s*|c\s*|_)?(\d+)/);
+  if (!m) m = filename.match(/(?:^|[_\-\s])(\d{1,3})(?:[_\-\s\.]|$)/);
+  if (!m) m = filename.match(/(\d+)/);
+  return m ? parseInt(m[1], 10) : 999999;
+}
+
+function extractMatchKey(filename) {
+  let stem = filename.replace(/\.[^/.]+$/, '');
+  stem = stem.replace(/^[\[\(][^\]\)]*[\]\)]\s*/, '');
+  stem = stem.replace(/[_-](Ko|Kor|Korean|K|Eng|English|E|Jpn|Japanese|J|Chn|Chinese|C|Co)$/i, '');
+  const lastSep = Math.max(stem.lastIndexOf('_'), stem.lastIndexOf('-'), stem.lastIndexOf('.'));
+  return normalize(lastSep !== -1 ? stem.substring(lastSep + 1) : stem);
+}
+
+function levenshtein(a, b) {
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = Array.from({length: b.length + 1}, (_, i) => [i]);
+  for (let j = 0; j <= a.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      dp[i][j] = b[i-1] === a[j-1]
+        ? dp[i-1][j-1]
+        : Math.min(dp[i-1][j-1]+1, dp[i][j-1]+1, dp[i-1][j]+1);
+    }
+  }
+  return dp[b.length][a.length];
+}
+
+function similarity(a, b) {
+  const max = Math.max(a.length, b.length);
+  return max === 0 ? 1 : 1 - levenshtein(a, b) / max;
+}
+
+function getSegmentText(segment, textMats) {
+  const mat = (textMats || []).find(m => m.id === segment.material_id);
+  if (!mat) return '';
+  let text = '';
+  if (mat.content) {
+    try { const p = JSON.parse(mat.content); if (p.text) text = p.text; } catch(e) { text = mat.content; }
+  }
+  if (!text && mat.recognize_text) text = mat.recognize_text;
+  if (!text && mat.text) text = mat.text;
+  return text.trim();
+}
+
+// ── SRT Parsing ───────────────────────────────────────────────────────────
+function parseSrt(srtText) {
+  const toUs = (h, m, s, ms) => (3600*Number(h)+60*Number(m)+Number(s))*1e6+1000*Number(ms);
+  const blocks = srtText.replace(/\r\n/g, '\n').split(/\n{2,}/);
+  const srtSegments = [], textMaterials = [];
+
+  for (const block of blocks) {
+    const lines = block.split('\n').filter(l => l.trim().length > 0);
+    if (lines.length < 2) continue;
+    let timeLine, textLines;
+    if (/^\d+$/.test(lines[0].trim())) { timeLine = lines[1]; textLines = lines.slice(2); }
+    else { timeLine = lines[0]; textLines = lines.slice(1); }
+
+    const tm = timeLine.match(/(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)/);
+    if (!tm) continue;
+    const start = toUs(tm[1],tm[2],tm[3],tm[4]);
+    const end   = toUs(tm[5],tm[6],tm[7],tm[8]);
+    const text  = textLines.join(' ').trim();
+    if (!text) continue;
+
+    const matId = uuid(), segId = uuid();
+    textMaterials.push({
+      id: matId, type: 'text', recognize_text: text,
+      content: JSON.stringify({text, styles:[{range:[0,text.length],font_size:8,size:8,font_id:'',italic:false,bold:false,underline:false,strikethrough:false,type_setting:0,fill:{content:{solid:{color:{alpha:1,red:1,green:1,blue:1}}},style:0}}]})
+    });
+    srtSegments.push({
+      id: segId, material_id: matId,
+      target_timerange: { start, duration: end - start }
+    });
+  }
+  return { srtSegments, textMaterials };
+}
+
+function generateSrtText(segments, textMats) {
+  const formatTime = us => {
+    const ms = Math.round(us / 1000);
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    const ms2 = ms % 1000;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(ms2).padStart(3,'0')}`;
+  };
+  let srt = '';
+  segments.forEach((seg, idx) => {
+    const text = getSegmentText(seg, textMats);
+    if (!text) return;
+    const start = seg.target_timerange?.start || 0;
+    const dur   = seg.target_timerange?.duration || 0;
+    srt += `${idx+1}\n${formatTime(start)} --> ${formatTime(start+dur)}\n${text}\n\n`;
+  });
+  return srt;
+}
+
+// ── Script rewrite ────────────────────────────────────────────────────────
+function rewriteWithScript(segments, textMats, scriptText) {
+  const lines = scriptText.split('\n').map(l => l.trim()).filter(l => l.length > 1);
+  if (!lines.length) return;
+  let srtIdx = 0;
+  for (const line of lines) {
+    if (srtIdx >= segments.length) break;
+    const normLine = normalize(line);
+    let bestScore = 0, bestIdx = srtIdx;
+    for (let k = srtIdx; k < Math.min(srtIdx + 5, segments.length); k++) {
+      const segText = getSegmentText(segments[k], textMats);
+      const normSeg = normalize(segText);
+      const len = Math.min(normLine.length, normSeg.length, 20);
+      if (len < 2) continue;
+      const score = similarity(normLine.slice(0, len), normSeg.slice(0, len));
+      if (score > bestScore) { bestScore = score; bestIdx = k; }
+    }
+    if (bestScore > 0.25) {
+      const mat = textMats.find(m => m.id === segments[bestIdx].material_id);
+      if (mat) {
+        mat.recognize_text = line;
+        try {
+          const p = JSON.parse(mat.content || '{}');
+          p.text = line;
+          mat.content = JSON.stringify(p);
+        } catch(e) {}
+      }
+      srtIdx = bestIdx + 1;
+    }
+  }
+}
+
+// ── Matching ──────────────────────────────────────────────────────────────
+const LEVELS = [
+  { threshold: 1.0, compareLen: 999, isExact: true,  isMiddle: false },
+  { threshold: 0.7, compareLen: 15,  isExact: false, isMiddle: false },
+  { threshold: 0.55,compareLen: 12,  isExact: false, isMiddle: false },
+  { threshold: 0.4, compareLen: 8,   isExact: false, isMiddle: false },
+  { threshold: 1.0, compareLen: 6,   isExact: true,  isMiddle: true  },
+];
+
+function buildCombinedText(segments, textMats) {
+  let combined = '';
+  const positions = [];
+  for (const seg of segments) {
+    const text = getSegmentText(seg, textMats);
+    const norm = normalize(text);
+    const start = combined.length;
+    combined += norm;
+    positions.push({ segment: seg, srtText: text, normText: norm, startPos: start, endPos: combined.length });
+  }
+  return { combined, positions };
+}
+
+function matchOneLevel(key, combined, positions, level, fromOffset) {
+  if (key.length < 2) return null;
+  if (level.isMiddle) {
+    const minLen = level.compareLen;
+    for (let i = 0; i <= key.length - minLen; i++) {
+      for (let l = key.length; l >= i + minLen; l--) {
+        const part = key.slice(i, l);
+        const pos = combined.indexOf(part, fromOffset);
+        if (pos !== -1) {
+          const sp = positions.find(p => p.startPos <= pos && pos < p.endPos);
+          if (sp) return { ...sp, matchedPart: part.slice(0, 15) };
+        }
+      }
+    }
+    return null;
+  }
+  if (level.isExact) {
+    for (let len = key.length; len > 4; len--) {
+      const prefix = key.slice(0, len);
+      const pos = combined.indexOf(prefix, fromOffset);
+      if (pos !== -1) {
+        const sp = positions.find(p => p.startPos <= pos && pos < p.endPos);
+        if (sp) return sp;
+      }
+    }
+    return null;
+  }
+  const cmpKey = key.slice(0, Math.min(level.compareLen, key.length));
+  let best = null, bestScore = 0;
+  for (const sp of positions) {
+    const text = sp.normText || '';
+    const winLen = Math.min(cmpKey.length, text.length, level.compareLen);
+    if (winLen < 4) continue;
+    const score = similarity(cmpKey.slice(0, winLen), text.slice(0, winLen));
+    if (score >= level.threshold && score > bestScore) { bestScore = score; best = { ...sp, similarity: Math.round(100*score) }; }
+  }
+  return best;
+}
+
+function matchImage(key, combined, positions, fromOffset) {
+  if (key.length < 2) return null;
+  for (const level of LEVELS) {
+    const m = matchOneLevel(key, combined, positions, level, fromOffset);
+    if (m) return m;
+  }
+  let best = null, bestScore = 0;
+  for (const sp of positions) {
+    const text = sp.normText || '';
+    if (text.length < 2) continue;
+    const len = Math.min(key.length, text.length);
+    const score = similarity(key.slice(0, len), text.slice(0, len));
+    if (score >= 0.3 && score > bestScore) { bestScore = score; best = { ...sp, similarity: Math.round(100*score) }; }
+  }
+  return best;
+}
+
+// ── Keyframes ─────────────────────────────────────────────────────────────
+function makeKF(timeOffset, value) {
+  return { id:uuid(), curveType:'Line', time_offset:Math.max(0,Math.round(timeOffset)),
+    left_control:{x:0,y:0}, right_control:{x:0,y:0}, values:[value], string_value:'', graphID:'' };
+}
+
+function addKF(seg, propType, fromVal, toVal, dur) {
+  if (!seg.common_keyframes) seg.common_keyframes = [];
+  seg.common_keyframes.push({ id:uuid(), material_id:'', property_type:propType,
+    keyframe_list:[makeKF(0,fromVal), makeKF(dur,toVal)] });
+}
+
+function addScaleKF(seg, from, to, dur) {
+  addKF(seg, 'KFTypeScaleX', from, to, dur);
+  addKF(seg, 'KFTypeScaleY', from, to, dur);
+}
+
+// ── Build segment ─────────────────────────────────────────────────────────
+function pickFx(fx, index) {
+  const list = ['zoom-in','zoom-out','tilt-up','tilt-down','pan-right','pan-left'];
+  return fx === 'random' ? list[index % list.length] : fx;
+}
+
+function buildSegment(tmpl, matId, startTime, duration, fx, strength, index) {
+  const m = strength === 'strong' ? 1.2 : strength === 'weak' ? 0.8 : 1.0;
+  const panAmt = 0.045 * m;
+  const baseScale = 1 + 0.15 * m;
+  const durUs = Math.max(1, Math.round(duration));
+  const df = Math.max(0.75, Math.min(1.35, Math.pow(durUs / 5e6, 0.5)));
+  const zoomBase = strength === 'weak' ? 1.1 : strength === 'strong' ? 1.3 : 1.2;
+  const finalZoom = Math.min(zoomBase, 1 + (zoomBase - 1) * df);
+  const panOffset = panAmt * df;
+
+  const seg = JSON.parse(JSON.stringify(tmpl));
+  seg.id = uuid(); seg.material_id = matId;
+  seg.target_timerange = { start: startTime, duration: durUs };
+  seg.source_timerange = { start: 0, duration: durUs };
+  seg.render_index = 0; seg.track_render_index = 0;
+  if (!seg.clip || typeof seg.clip !== 'object') seg.clip = {};
+  seg.clip.scale = { x:1, y:1 }; seg.clip.transform = { x:0, y:0 };
+  seg.uniform_scale = { on: false, value: 1 };
+  seg.keyframe_refs = []; seg.common_keyframes = [];
+
+  if (fx === 'none') return seg;
+  const anim = pickFx(fx, index);
+
+  switch (anim) {
+    case 'zoom-in':  addScaleKF(seg, 1, finalZoom, durUs); break;
+    case 'zoom-out': addScaleKF(seg, finalZoom, 1, durUs);
+      seg.clip.scale={x:finalZoom,y:finalZoom}; seg.uniform_scale.value=finalZoom; break;
+    case 'pan-right':
+      addScaleKF(seg,baseScale,baseScale,durUs); addKF(seg,'KFTypePositionX',-panOffset,panOffset,durUs);
+      seg.clip.scale={x:baseScale,y:baseScale}; seg.uniform_scale.value=baseScale; seg.clip.transform.x=-panOffset; break;
+    case 'pan-left':
+      addScaleKF(seg,baseScale,baseScale,durUs); addKF(seg,'KFTypePositionX',panOffset,-panOffset,durUs);
+      seg.clip.scale={x:baseScale,y:baseScale}; seg.uniform_scale.value=baseScale; seg.clip.transform.x=panOffset; break;
+    case 'tilt-up':
+      addScaleKF(seg,baseScale,baseScale,durUs); addKF(seg,'KFTypePositionY',panOffset,-panOffset,durUs);
+      seg.clip.scale={x:baseScale,y:baseScale}; seg.uniform_scale.value=baseScale; seg.clip.transform.y=panOffset; break;
+    case 'tilt-down':
+      addScaleKF(seg,baseScale,baseScale,durUs); addKF(seg,'KFTypePositionY',-panOffset,panOffset,durUs);
+      seg.clip.scale={x:baseScale,y:baseScale}; seg.uniform_scale.value=baseScale; seg.clip.transform.y=-panOffset; break;
+  }
+  return seg;
+}
+
+function defaultPhoto() {
+  return {
+    id:'', type:'photo', duration:108e8, path:'', media_path:'', local_id:'',
+    has_audio:false, reverse_path:'', intensifies_path:'', reverse_intensifies_path:'',
+    intensifies_audio_path:'', cartoon_path:'', width:1920, height:1080,
+    category_id:'', category_name:'local', material_id:'', material_name:'', material_url:'',
+    crop:{upper_left_x:0,upper_left_y:0,upper_right_x:1,upper_right_y:0,
+          lower_left_x:0,lower_left_y:1,lower_right_x:1,lower_right_y:1},
+    crop_ratio:'free', audio_fade:null, crop_scale:1, extra_type_option:0,
+    source:0, source_platform:0, formula_id:'', check_flag:0x3c0f7ff
+  };
+}
+
+function defaultSeg() {
+  return {
+    id:'', source_timerange:{start:0,duration:0}, target_timerange:{start:0,duration:0},
+    render_timerange:{start:0,duration:0}, desc:'', state:0, speed:1,
+    is_loop:false, is_tone_modify:false, reverse:false, intensifies_audio:false,
+    cartoon:false, volume:1, last_nonzero_volume:1,
+    clip:{scale:{x:1,y:1},rotation:0,transform:{x:0,y:0},flip:{vertical:false,horizontal:false},alpha:1},
+    uniform_scale:{on:true,value:1}, material_id:'', extra_material_refs:[],
+    render_index:0, keyframe_refs:[], enable_lut:true, enable_adjust:true, enable_hsl:false,
+    visible:true, group_id:'', enable_color_curves:true, enable_hsl_curves:true,
+    track_render_index:0, hdr_settings:{mode:1,intensity:1,nits:1000},
+    enable_color_wheels:true, track_attribute:0, is_placeholder:false,
+    template_id:'', enable_smart_color_adjust:false, template_scene:'default',
+    common_keyframes:[], caption_info:null,
+    responsive_layout:{enable:false,target_follow:'',size_layout:0,horizontal_pos_layout:0,vertical_pos_layout:0},
+    enable_color_match_adjust:false, enable_color_correct_adjust:false,
+    enable_adjust_mask:false, raw_segment_id:'', lyric_keyframes:null,
+    enable_video_mask:true, digital_human_template_group_id:'',
+    color_correct_alg_result:'', source:'segmentsourcenormal',
+    enable_mask_stroke:false, enable_mask_shadow:false
+  };
+}
+
+// ── Log ───────────────────────────────────────────────────────────────────
+function log(msg, type = '') {
+  const box = document.getElementById('logBox');
+  const el = document.createElement('div');
+  el.className = 'capcut-log-item ' + type;
+  const t = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+  el.textContent = `[${t}] ${msg}`;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+function setProgress(pct, text) {
+  document.getElementById('progressFill').style.width = pct + '%';
+  if (text !== undefined) document.getElementById('progressText').textContent = text;
+}
+
+// ── UI helpers ────────────────────────────────────────────────────────────
+function checkReady() {
+  const hasProject = !!state.projectData;
+  const hasImages  = state.imageFiles.length > 0;
+  const srtOnly    = state.projectData?.srtOnlyMode;
+  document.getElementById('genBtn').disabled = !(hasProject && (hasImages || srtOnly));
+}
+
+function addFileItem(listId, name, onRemove) {
+  const list = document.getElementById(listId);
+  const item = document.createElement('div');
+  item.className = 'capcut-file-item';
+  item.innerHTML = `<span class="capcut-file-name">${name}</span><span class="capcut-file-remove">✕</span>`;
+  item.querySelector('.capcut-file-remove').addEventListener('click', () => {
+    item.remove();
+    onRemove();
+  });
+  list.appendChild(item);
+}
+
+function clearFileList(id) {
+  document.getElementById(id).innerHTML = '';
+}
+
+// ── Drag & Drop helpers ───────────────────────────────────────────────────
+async function readDirEntry(dirEntry) {
+  const reader = dirEntry.createReader();
+  const allEntries = [];
+  while (true) {
+    const batch = await new Promise(resolve => reader.readEntries(resolve));
+    if (!batch.length) break;
+    allEntries.push(...batch);
+  }
+  const files = [];
+  for (const e of allEntries) {
+    if (e.isFile) files.push(await new Promise(resolve => e.file(resolve)));
+    else if (e.isDirectory) files.push(...await readDirEntry(e));
+  }
+  return files;
+}
+
+async function collectFromDrop(e) {
+  const items = e.dataTransfer.items ? Array.from(e.dataTransfer.items) : [];
+  const entries = items.map(item => item.webkitGetAsEntry?.()).filter(Boolean);
+  const hasFolder = entries.some(en => en.isDirectory);
+  if (hasFolder) {
+    const files = [];
+    for (const en of entries) {
+      if (en.isDirectory) files.push(...await readDirEntry(en));
+      else files.push(await new Promise(resolve => en.file(resolve)));
+    }
+    return files;
+  }
+  return Array.from(e.dataTransfer.files);
+}
+
+function setupDropZone(boxId, onFiles, onDragFiles) {
+  const box = document.getElementById(boxId);
+  box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('dragover'); });
+  box.addEventListener('dragleave', () => box.classList.remove('dragover'));
+  box.addEventListener('drop', async e => {
+    e.preventDefault();
+    box.classList.remove('dragover');
+    const files = await collectFromDrop(e);
+    if (onDragFiles) onDragFiles(files);
+    else onFiles(files);
+  });
+}
+
+// ── Project upload ────────────────────────────────────────────────────────
+async function loadProject(files) {
+  const fileArr = Array.from(files);
+  // Check if it's an SRT file
+  if (fileArr.length === 1 && /\.srt$/i.test(fileArr[0].name)) {
+    await loadSrtFile(fileArr[0]);
+    return;
+  }
+  const jsonFile = fileArr.find(f => f.name === 'draft_content.json');
+  if (!jsonFile) {
+    alert(lang === 'ko'
+      ? 'draft_content.json을 찾을 수 없습니다. 올바른 CapCut 프로젝트 폴더인지 확인하세요.'
+      : 'draft_content.json not found. Check that this is a valid CapCut project folder.');
+    return;
+  }
+  try {
+    const text = await jsonFile.text();
+    const draftContent = JSON.parse(text);
+    const folderName = (fileArr[0]?.webkitRelativePath || jsonFile.name).split('/')[0];
+    state.projectData = { draftContent, folderName, srtOnlyMode: false };
+    clearFileList('projFileList');
+    addFileItem('projFileList', `${folderName}  (${(jsonFile.size/1024).toFixed(1)} KB)`, () => {
+      state.projectData = null; checkReady();
+    });
+    checkReady();
+  } catch(e) {
+    alert((lang === 'ko' ? 'JSON 파싱 오류: ' : 'JSON parse failed: ') + e.message);
+  }
+}
+
+async function loadSrtFile(file) {
+  try {
+    const text = await file.text();
+    const { srtSegments, textMaterials } = parseSrt(text);
+    if (!srtSegments.length) {
+      alert(lang === 'ko'
+        ? 'SRT 파일에서 자막 블록을 찾지 못했습니다.'
+        : 'No subtitle blocks found in SRT.');
+      return;
+    }
+    const draftContent = {
+      tracks: [{ id: uuid(), type: 'text', segments: srtSegments, flag: 0, attribute: 0 }],
+      materials: { texts: textMaterials, videos: [] }
+    };
+    const srtFileName = file.name;
+    state.projectData = { draftContent, folderName: srtFileName.replace(/\.srt$/i,''), srtOnlyMode: true, srtFileName };
+    clearFileList('projFileList');
+    addFileItem('projFileList', `${srtFileName}  (${srtSegments.length} segments)`, () => {
+      state.projectData = null; checkReady();
+    });
+    checkReady();
+  } catch(e) {
+    alert((lang === 'ko' ? 'SRT 읽기 실패: ' : 'Failed to read SRT: ') + e.message);
+  }
+}
+
+const projBox   = document.getElementById('projBox');
+const projInput = document.getElementById('projInput');
+const srtInput  = document.getElementById('srtInput');
+
+projBox.addEventListener('click', e => {
+  if (e.target.closest('.capcut-srt-badge')) return;
+  projInput.click();
+});
+projInput.addEventListener('change', e => {
+  if (e.target.files.length) loadProject(e.target.files);
+  e.target.value = '';
+});
+srtInput.addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (!/\.srt$/i.test(f.name)) { alert(lang === 'ko' ? 'SRT 파일(.srt)만 가능합니다.' : 'Only .srt files allowed.'); }
+  else await loadSrtFile(f);
+  e.target.value = '';
+});
+document.getElementById('srtBadge').addEventListener('click', e => {
+  e.stopPropagation();
+  srtInput.click();
+});
+
+setupDropZone('projBox', null, async files => {
+  if (files.length === 1 && /\.srt$/i.test(files[0].name)) await loadSrtFile(files[0]);
+  else await loadProject(files);
+});
+
+// ── Script upload ─────────────────────────────────────────────────────────
+const scriptBox   = document.getElementById('scriptBox');
+const scriptInput = document.getElementById('scriptInput');
+const scriptTA    = document.getElementById('scriptTextarea');
+
+scriptBox.addEventListener('click', e => {
+  if (e.target === scriptTA || scriptTA.contains(e.target)) return;
+  scriptInput.click();
+});
+scriptInput.addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (!/\.(md|txt)$/i.test(f.name)) { alert(lang === 'ko' ? '.md 또는 .txt 파일만 선택할 수 있습니다.' : 'Only .md or .txt files allowed.'); return; }
+  const text = await f.text();
+  scriptTA.value = text;
+  clearFileList('scriptFileList');
+  addFileItem('scriptFileList', f.name, () => { scriptTA.value = ''; });
+  e.target.value = '';
+});
+setupDropZone('scriptBox', null, async files => {
+  const f = files.find(f => /\.(md|txt)$/i.test(f.name));
+  if (!f) { alert(lang === 'ko' ? '.md 또는 .txt 파일만 드롭할 수 있습니다.' : 'Only .md or .txt files allowed.'); return; }
+  const text = await f.text();
+  scriptTA.value = text;
+  clearFileList('scriptFileList');
+  addFileItem('scriptFileList', f.name, () => { scriptTA.value = ''; });
+});
+
+// ── Image upload ──────────────────────────────────────────────────────────
+const validExts = /\.(jpg|jpeg|png|gif|webp|bmp|jfif|mp4|mov|avi|webm|m4v)$/i;
+const imgBox    = document.getElementById('imgBox');
+const imgInput  = document.getElementById('imgInput');
+
+function handleImgFiles(files) {
+  const imgs = Array.from(files).filter(f => validExts.test(f.name));
+  if (!imgs.length) { alert(lang === 'ko' ? '이미지 또는 비디오 파일을 선택하세요' : 'Select image or video files'); return; }
+  state.imageFiles = [...state.imageFiles, ...imgs];
+  imgs.forEach(f => addFileItem('imgFileList', f.name, () => {
+    state.imageFiles = state.imageFiles.filter(x => x !== f);
+    checkReady();
+  }));
+  checkReady();
+}
+
+imgBox.addEventListener('click', () => imgInput.click());
+imgInput.addEventListener('change', e => { handleImgFiles(e.target.files); e.target.value = ''; });
+setupDropZone('imgBox', null, files => handleImgFiles(files));
+
+// ── Animation buttons ─────────────────────────────────────────────────────
+document.querySelectorAll('#motionGrid .capcut-animation-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#motionGrid .capcut-animation-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.animType = btn.dataset.fx;
+  });
+});
+document.querySelectorAll('#strengthGrid .capcut-animation-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#strengthGrid .capcut-animation-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.strength = btn.dataset.str;
+  });
+});
+
+// ── Generate ──────────────────────────────────────────────────────────────
+async function generate() {
+  if (!state.projectData) return;
+  const t = T[lang];
+  state.generating = true;
+  state.outputJson = null;
+  state.outputSrt  = null;
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.textContent = t.preparing;
+
+  document.getElementById('progressSection').style.display = 'block';
+  document.getElementById('completeMsg').style.display = 'none';
+  document.getElementById('downloadActions').style.display = 'none';
+  document.getElementById('logBox').innerHTML = '';
+  setProgress(0, '');
+
+  log(lang === 'ko' ? '처리 시작' : 'Starting...', 'success');
+
+  try {
+    const proj = JSON.parse(JSON.stringify(state.projectData.draftContent));
+    proj.config = proj.config || {};
+    proj.config.maintrack_adsorb = false;
+
+    const textTrack = (proj.tracks || []).find(t => t.type === 'text');
+    if (!textTrack || !textTrack.segments?.length) throw new Error(t.noSubtitle);
+    log((lang === 'ko' ? `SRT ${textTrack.segments.length}개 분석 완료` : `${textTrack.segments.length} SRT SEGMENTS ANALYZED`), 'success');
+    setProgress(10);
+
+    const textMats = proj.materials?.texts || [];
+
+    // Script rewrite
+    const scriptText = scriptTA.value.trim();
+    if (scriptText) {
+      rewriteWithScript(textTrack.segments, textMats, scriptText);
+      log(lang === 'ko' ? '대본 적용 완료' : 'Script applied', 'success');
+    }
+
+    // SRT-only mode
+    if (state.projectData.srtOnlyMode) {
+      state.outputSrt = generateSrtText(textTrack.segments, textMats);
+      state.outputJson = JSON.stringify(proj, null, 2);
+      setProgress(100);
+      log(lang === 'ko' ? '생성 완료!' : 'GENERATION COMPLETE!', 'success');
+
+      document.getElementById('completeTitle').textContent = t.complete;
+      document.getElementById('completeHint').textContent = t.completeHintSrtOnly;
+      document.getElementById('completeMsg').style.display = 'block';
+      document.getElementById('downloadActions').style.display = 'block';
+      document.getElementById('dlPathNote').innerHTML = '';
+      btn.disabled = false;
+      btn.textContent = t.generate;
+      state.generating = false;
+      return;
+    }
+
+    // Image matching
+    let videoTrack = (proj.tracks || []).find(t => t.type === 'video');
+    let segTmpl, photoTmpl;
+    if (videoTrack?.segments?.length) {
+      segTmpl = videoTrack.segments[0];
+      const mats = [...(proj.materials?.videos||[]), ...(proj.materials?.photos||[])];
+      const mat = mats.find(m => m.id === segTmpl.material_id) || mats[0];
+      photoTmpl = mat?.type === 'photo' ? mat : defaultPhoto();
+    } else {
+      segTmpl = defaultSeg(); photoTmpl = defaultPhoto();
+      if (!videoTrack) {
+        videoTrack = { id:uuid(), type:'video', segments:[], flag:0, attribute:0, name:'', is_default_name:true };
+        proj.tracks = proj.tracks || [];
+        proj.tracks.unshift(videoTrack);
+      }
+      proj.materials = proj.materials || {};
+      proj.materials.videos = proj.materials.videos || [];
+    }
+
+    let pathPrefix = '';
+    const allMats = [...(proj.materials?.videos||[]), ...(proj.materials?.photos||[])];
+    for (const mat of allMats) {
+      const p = mat.path || mat.media_path || '';
+      if (p && (p.includes('/') || p.includes('\\'))) {
+        const sep = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\'));
+        pathPrefix = p.substring(0, sep + 1); break;
+      }
+    }
+    if (!pathPrefix) log(lang === 'ko' ? '⚠ 경로 접두사 없음' : '⚠ No path prefix found', 'warning');
+    setProgress(15);
+
+    const sortedImages = [...state.imageFiles].sort((a, b) => {
+      const na = extractSceneNum(a.name), nb = extractSceneNum(b.name);
+      return na !== nb ? na - nb : 0;
+    });
+    log((lang === 'ko' ? `이미지 ${sortedImages.length}개 정렬 완료` : `${sortedImages.length} IMAGES SORTED`), 'success');
+    setProgress(20);
+
+    const { combined, positions } = buildCombinedText(textTrack.segments, textMats);
+    log(lang === 'ko' ? 'SRT 텍스트 분석 완료' : 'SRT text analyzed', 'success');
+    setProgress(25);
+
+    const rawMatches = [];
+    for (let i = 0; i < sortedImages.length; i++) {
+      if (i % 10 === 0) await new Promise(r => setTimeout(r, 0));
+      const file = sortedImages[i];
+      const key = extractMatchKey(file.name);
+      if (key.length < 2 || /^\d+$/.test(key)) {
+        log(`SKIPPED: ${file.name}`, 'warning'); continue;
+      }
+      const hit = matchImage(key, combined, positions, 0);
+      if (hit) {
+        const posIdx = positions.findIndex(p => p.segment.id === hit.segment.id);
+        rawMatches.push({ file, posIdx, segId: hit.segment.id, confidence: hit.similarity ?? 100, hit });
+      } else {
+        log(`MATCH FAILED: ${file.name}`, 'error');
+      }
+      setProgress(25 + Math.round((i / sortedImages.length) * 35));
+    }
+
+    rawMatches.sort((a, b) => a.posIdx - b.posIdx);
+    const usedSegIds = new Set();
+    const entries = [];
+    let matchCount = 0;
+
+    for (const m of rawMatches) {
+      if (usedSegIds.has(m.segId)) { log(`SKIPPED: ${m.file.name} (중복)`, 'warning'); continue; }
+      usedSegIds.add(m.segId);
+      matchCount++;
+      const preview = m.hit.srtText.slice(0, 20) + (m.hit.srtText.length > 20 ? '...' : '');
+      const sim = m.confidence < 100 ? ` (${m.confidence}%)` : '';
+      log(`AUTO MATCH: ${m.file.name.slice(0,35)} → "${preview}"${sim}`, 'success');
+      entries.push({ startTime: m.hit.segment.target_timerange?.start || 0, image: m.file, posIdx: m.posIdx });
+    }
+    entries.sort((a, b) => a.startTime - b.startTime);
+    log((lang === 'ko' ? `총 ${sortedImages.length}개 중 ${matchCount}개 자동매칭 완료` : `${matchCount} OF ${sortedImages.length} IMAGES AUTO-MATCHED`), 'success');
+    setProgress(65);
+
+    const newSegments = [], newPhotos = [];
+    for (let ei = 0; ei < entries.length; ei++) {
+      const entry = entries[ei];
+      let endTime;
+      if (ei + 1 < entries.length) endTime = entries[ei+1].startTime;
+      else {
+        const lastSeg = textTrack.segments[textTrack.segments.length - 1];
+        const tr = lastSeg.target_timerange;
+        endTime = (tr?.start||0) + (tr?.duration||0);
+      }
+      const duration = endTime - entry.startTime;
+      if (duration <= 0) continue;
+
+      const matId = uuid();
+      const imgPath = (pathPrefix + entry.image.name).replace(/\\/g, '/');
+      const photo = JSON.parse(JSON.stringify(photoTmpl));
+      photo.id = matId; photo.type = 'photo'; photo.material_name = entry.image.name;
+      photo.path = imgPath; if (photo.media_path !== undefined) photo.media_path = imgPath;
+      photo.has_audio = false; photo.local_id = '';
+      newPhotos.push(photo);
+
+      const seg = buildSegment(segTmpl, matId, entry.startTime, duration, state.animType, state.strength, ei);
+      newSegments.push(seg);
+    }
+
+    log((lang === 'ko' ? `세그먼트 ${newSegments.length}개 생성 완료` : `${newSegments.length} SEGMENTS CREATED`), 'success');
+    setProgress(90);
+
+    videoTrack.segments = newSegments;
+    proj.materials.videos = [...(proj.materials.videos || []), ...newPhotos];
+
+    state.outputJson = JSON.stringify(proj, null, 2);
+    state.outputSrt  = generateSrtText(textTrack.segments, textMats);
+
+    setProgress(100, lang === 'ko' ? '완료!' : 'DONE!');
+    log(lang === 'ko' ? '생성 완료!' : 'GENERATION COMPLETE!', 'success');
+
+    document.getElementById('completeTitle').textContent = t.complete;
+    document.getElementById('completeHint').textContent = t.completeHint;
+    document.getElementById('completeMsg').style.display = 'block';
+    document.getElementById('downloadActions').style.display = 'block';
+    document.getElementById('dlPathNote').innerHTML = t.dlPathNote;
+
+  } catch(err) {
+    log((lang === 'ko' ? '오류: ' : 'ERROR: ') + err.message, 'error');
+    console.error(err);
+  }
+
+  btn.disabled = false;
+  btn.textContent = T[lang].generate;
+  state.generating = false;
+}
+
+document.getElementById('genBtn').addEventListener('click', generate);
+
+// ── Download ──────────────────────────────────────────────────────────────
+async function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  if (typeof window.showSaveFilePicker === 'function') {
+    try {
+      const fh = await window.showSaveFilePicker({ suggestedName: filename,
+        types: [{ description: 'File', accept: {[mime]: ['.' + filename.split('.').pop()]} }] });
+      const ws = await fh.createWritable();
+      await ws.write(blob); await ws.close();
+      log((lang === 'ko' ? '저장 완료: ' : 'Saved: ') + filename, 'success');
+      return;
+    } catch(e) { if (e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  log((lang === 'ko' ? '다운로드 완료: ' : 'Downloaded: ') + filename, 'success');
+}
+
+document.getElementById('dlJsonBtn').addEventListener('click', () => {
+  if (!state.outputJson) return;
+  downloadFile(state.outputJson, 'draft_content.json', 'application/json;charset=utf-8');
+});
+
+document.getElementById('dlSrtBtn').addEventListener('click', () => {
+  if (!state.outputSrt) return;
+  const baseName = (state.projectData?.folderName || 'subtitle').replace(/\.srt$/i,'');
+  downloadFile(state.outputSrt, `${baseName}.srt`, 'application/x-subrip;charset=utf-8');
+});
+
+// ── Clear ─────────────────────────────────────────────────────────────────
+document.getElementById('clearBtn').addEventListener('click', () => {
+  state.projectData = null;
+  state.imageFiles = [];
+  state.outputJson = null;
+  state.outputSrt  = null;
+  clearFileList('projFileList');
+  clearFileList('imgFileList');
+  clearFileList('scriptFileList');
+  document.getElementById('scriptTextarea').value = '';
+  document.getElementById('progressSection').style.display = 'none';
+  document.getElementById('completeMsg').style.display = 'none';
+  document.getElementById('downloadActions').style.display = 'none';
+  document.getElementById('progressFill').style.width = '0';
+  document.getElementById('logBox').innerHTML = '';
+  checkReady();
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────
+applyLang('ko');
+</script>
+</body>
+</html>
